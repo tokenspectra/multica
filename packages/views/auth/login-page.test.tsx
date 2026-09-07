@@ -483,6 +483,36 @@ describe("LoginPage", () => {
     });
   });
 
+  it("sends the browser to a configured OIDC provider with the CSRF state and no Google hints", async () => {
+    render(
+      <LoginPage
+        onSuccess={onSuccess}
+        google={{
+          clientId: "oidc-client",
+          redirectUri: "http://localhost:3000/auth/callback",
+          authorizeUrl: "https://idp.example/authorize/",
+          scopes: "openid email",
+          displayName: "Example SSO",
+        }}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /continue with example sso/i }),
+    );
+
+    const redirectUrl = new URL(window.location.href);
+    expect(redirectUrl.origin + redirectUrl.pathname).toBe(
+      "https://idp.example/authorize/",
+    );
+    const params = redirectUrl.searchParams;
+    expect(params.get("scope")).toBe("openid email");
+    expect(params.has("prompt")).toBe(false);
+    expect(params.has("access_type")).toBe(false);
+    expect(params.get("state")).toMatch(/^[0-9a-f]{48}$/);
+    expect(consumeGoogleOAuthState(params.get("state"))).not.toBeNull();
+  });
+
   // -------------------------------------------------------------------------
   // CLI callback — existing session
   // -------------------------------------------------------------------------

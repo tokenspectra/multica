@@ -17,6 +17,12 @@ interface ConfigState {
   // Explicit self-host opt-in for RFC 1918 IPv4 CLI callback hosts. Defaults
   // to false so only loopback hosts (localhost, 127.0.0.1, [::1]) are accepted.
   allowPrivateCliCallback: boolean;
+  // OIDC endpoint overrides published by /api/config. Empty means "still the
+  // built-in Google provider"; the sign-in view then uses Google's authorize
+  // URL and the Google-branded button, exactly as before generic OIDC.
+  oidcAuthorizeUrl: string;
+  oidcScopes: string;
+  oidcDisplayName: string;
   daemonServerUrl: string;
   daemonAppUrl: string;
   daemonConfigStatus: DaemonConfigStatus;
@@ -65,6 +71,9 @@ interface ConfigState {
     allowSignup: boolean;
     googleClientId?: string;
     allowPrivateCliCallback?: boolean;
+    oidcAuthorizeUrl?: string;
+    oidcScopes?: string;
+    oidcDisplayName?: string;
     workspaceCreationDisabled?: boolean;
     vcsIntegrationAvailable?: boolean;
   }) => void;
@@ -92,6 +101,9 @@ export const configStore = createStore<ConfigState>((set) => ({
   allowSignup: true,
   googleClientId: "",
   allowPrivateCliCallback: false,
+  oidcAuthorizeUrl: "",
+  oidcScopes: "",
+  oidcDisplayName: "",
   daemonServerUrl: "",
   daemonAppUrl: "",
   daemonConfigStatus: "loading",
@@ -113,6 +125,9 @@ export const configStore = createStore<ConfigState>((set) => ({
     allowSignup,
     googleClientId = "",
     allowPrivateCliCallback = false,
+    oidcAuthorizeUrl = "",
+    oidcScopes = "",
+    oidcDisplayName = "",
     workspaceCreationDisabled = false,
     vcsIntegrationAvailable = false,
   }) =>
@@ -120,6 +135,9 @@ export const configStore = createStore<ConfigState>((set) => ({
       allowSignup,
       googleClientId,
       allowPrivateCliCallback,
+      oidcAuthorizeUrl,
+      oidcScopes,
+      oidcDisplayName,
       workspaceCreationDisabled,
       vcsIntegrationAvailable,
     }),

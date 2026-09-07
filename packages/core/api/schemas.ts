@@ -1064,6 +1064,12 @@ export interface AppConfigResponse {
   /** Whether this deployment explicitly opts in to RFC 1918 IPv4 CLI callbacks
    * (self-host LAN only; off by default so only loopback callbacks are allowed). */
   allow_private_cli_callback?: boolean;
+  /** OIDC endpoint overrides. Absent when the deployment still uses the
+   * built-in Google provider, in which case the client falls back to
+   * Google's authorize URL — the historical behaviour. */
+  oidc_authorize_url?: string;
+  oidc_scopes?: string;
+  oidc_display_name?: string;
   posthog_key?: string;
   posthog_host?: string;
   analytics_environment?: string;
@@ -1442,6 +1448,9 @@ export const AppConfigSchema = z.object({
   allow_signup: BooleanWithDefaultSchema(true),
   google_client_id: OptionalStringSchema,
   allow_private_cli_callback: BooleanWithDefaultSchema(false).optional(),
+  oidc_authorize_url: OptionalStringSchema,
+  oidc_scopes: OptionalStringSchema,
+  oidc_display_name: OptionalStringSchema,
   posthog_key: OptionalStringSchema,
   posthog_host: OptionalStringSchema,
   analytics_environment: OptionalStringSchema,
@@ -1467,6 +1476,9 @@ export const EMPTY_APP_CONFIG: AppConfigResponse = {
   allow_signup: true,
   google_client_id: "",
   allow_private_cli_callback: false,
+  oidc_authorize_url: "",
+  oidc_scopes: "",
+  oidc_display_name: "",
   daemon_server_url: "",
   daemon_app_url: "",
   daemon_setup_target: "unknown",
